@@ -1,0 +1,3 @@
+target/
+*.laccdb
+nbproject/private/
