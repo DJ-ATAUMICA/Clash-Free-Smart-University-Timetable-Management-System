@@ -1,58 +1,92 @@
-# ClashFree - Smart University Timetable Management System
+# ClashFree: Smart University Timetable Management System
 
-Java desktop application (Swing) with an MS Access database and a small built-in web view.
-Course project for Object Oriented Programming Lab (CSC-210), Bahria University Karachi Campus.
+ClashFree is a Java desktop application that manages a university department's
+academic records and automatically builds a weekly timetable in which no teacher,
+room or student section is booked twice at the same time. It was developed as the
+final project for Object-Oriented Programming Lab (CSL-210) at Bahria University,
+Karachi Campus.
 
-Team: Muhammad Shahmeer (02-134261-075), Mustufa Ansari (02-134261-074), Abdullah Farooq (02-134261-087)
+## The Problem
+Making a timetable by hand is slow and error-prone. Teachers get two classes in
+the same hour, rooms are double-booked, or labs end up in ordinary classrooms.
+One small change can force the whole timetable to be checked again. ClashFree
+stores all records in one place, checks every rule before placing a class, and
+explains why a placement is refused.
 
-## Open in NetBeans
+## Features
+- Login with Admin and Teacher roles, blocked after three wrong attempts
+- Add, edit, delete, search and view teachers, courses, rooms and sections
+- Weekly availability grid for each teacher (5 days × 6 slots)
+- Automatic timetable generation
+- Manual class placement with clear clash messages
+- Quality score based on gaps and teacher overload
+- Read-only web view at `http://localhost:8080`
+- Permanent storage in Microsoft Access
 
-1. File > Open Project and choose this folder (it is a Maven project, NetBeans reads pom.xml).
-2. The first build downloads the UCanAccess driver for MS Access automatically (internet needed once).
-3. Right click the project > Run (or press F6).
+## How the Scheduler Works
+1. Creates the weekly sessions: two for each theory course and one for each lab.
+2. Sorts them so the most constrained sessions are placed first.
+3. Tries days, time slots and rooms for each session.
+4. Uses recursive backtracking to undo a choice that leads to a dead end.
+5. Stops at 200,000 steps if it cannot find a solution.
 
-## First run
+With the sample data, all 20 sessions are placed in 20 steps with no clashes.
 
-* The program creates `ClashFree.accdb` in the project folder, builds the tables and fills sample data.
-* You can open `ClashFree.accdb` in Microsoft Access to see the tables: Users, Teachers, Rooms, Sections, Courses, TimetableEntries.
-* Every later run loads the records from the database.
+## OOP Concepts Used
+| Concept | Example |
+|---|---|
+| Encapsulation | Private fields accessed through methods |
+| Inheritance | `TheoryCourse` and `LabCourse` extend `Course` |
+| Polymorphism | Each course type defines its own slots and room type |
+| Abstraction | Abstract `Course`, `Room` and `User` classes |
+| Interface | All five panels implement `Refreshable` |
+| Aggregation | `Department` holds teachers, rooms and courses |
+| Composition | `Timetable` owns its `TimetableEntry` objects |
+| Exception handling | Invalid actions produce readable messages |
 
-## Logins
+## Tech Stack
+Java 11, Java Swing, Apache NetBeans, Maven, Microsoft Access,
+UCanAccess 5.0.1 and the JDK's built-in HTTP server.
 
-| Username | Password | Role    | Can do                                   |
-|----------|----------|---------|------------------------------------------|
-| admin    | admin123 | Admin   | manage records, generate timetable, save |
-| ali      | ali123   | Teacher | view the timetable only                  |
-| sara     | sara123  | Teacher | view the timetable only                  |
+## Getting Started
+1. Install JDK 11 or later and Apache NetBeans.
+2. Clone this repository and open it in NetBeans.
+3. Build once with an internet connection to download dependencies.
+4. Run the project (F6). The database is created automatically.
 
-Three wrong attempts block the login screen.
+| Username | Password | Role |
+|---|---|---|
+| admin | admin123 | Admin |
+| ali | ali123 | Teacher |
+| sara | sara123 | Teacher |
 
-## Using the program
+These are demo accounts only.
 
-* Timetable tab: pick a section, click Generate timetable, click a cell to see details, place or remove a class by hand.
-* Teachers / Courses / Rooms / Sections tabs: add, edit, delete and search records (Admin only).
-* Save to database writes everything to `ClashFree.accdb`. You are also asked to save when closing.
-* Start web view runs a web page on http://localhost:8080 with the same login and the weekly timetable.
+## Testing
+All 50 test cases passed, covering timetable rules, input validation,
+login and database connectivity.
 
-## Project structure
+## Limitations and Future Work
+- Store passwords as salted hashes instead of plain text
+- Add a user management screen
+- Update only changed database rows
+- Improve timetables using the quality score
+- Allow custom days and time slots
 
-```
-src/main/java/clashfree
-    Main.java                program entry
-    AppData.java             loads and saves everything through the database
-    model/                   Teacher, Room (Classroom, LabRoom), Section, Course (TheoryCourse, LabCourse),
-                             TimetableEntry, Timetable, Department, User (Admin, TeacherUser), TimeSlots
-    logic/                   LoginManager, Scheduler (recursive backtracking), QualityScore, SampleData
-    db/                      DatabaseManager (MS Access through UCanAccess JDBC)
-    ui/                      NetBeans GUI Builder forms (each has a .java and a .form file, open the Design tab):
-                             LoginFrame, MainFrame (JFrame Forms); TimetablePanel, TeacherPanel, CoursePanel,
-                             RoomPanel, SectionPanel (JPanel Forms); Refreshable (interface), UiHelper, FormDialog
-    web/                     WebServer (built-in HTTP server, same classes and data)
-```
+## About Me
+I'm **Muhammad Shahmeer**, a BS Computer Science student at Bahria University,
+Karachi Campus. I work with C/C++, Python, HTML, CSS, JavaScript and React, and
+I have a strong interest in cybersecurity and ethical hacking. I have also
+tutored O-Level and A-Level students in science, maths and computer science.
 
-## Running without NetBeans
+In ClashFree, I was mainly responsible for the data classes, the inheritance
+structure and the GUI screens.
 
-```
-mvn package
-java -jar target/ClashFree-1.0.jar
-```
+## Team
+| Member | Main Responsibility |
+|---|---|
+| Muhammad Shahmeer | Data classes, inheritance and GUI |
+| Mustufa Ansari | Scheduler, recursion and conflict checking |
+| Abdullah Farooq | Login, database, quality score, web view and testing |
+
+**Instructor:** Soomal Fatima
